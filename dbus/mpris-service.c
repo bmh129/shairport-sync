@@ -103,6 +103,12 @@ void mpris_metadata_watcher(struct metadata_bundle *argc) {
 
   media_player2_player_set_playback_status(mprisPlayerPlayerSkeleton, response);
 
+  // Only offer CanPlay while there is a play session (between 'pbeg' and 'pend').
+  // Desktop media widgets, such as GNOME Shell's media controls, hide players
+  // with CanPlay false, so the player disappears when no AirPlay source is connected.
+  media_player2_player_set_can_play(mprisPlayerPlayerSkeleton,
+                                    argc->player_thread_active ? TRUE : FALSE);
+
   // sticking strictly to the MPRIS enumeration only -- not including "Not Available"
 
   switch (argc->shuffle_status) {
@@ -293,7 +299,7 @@ static void on_mpris_bus_acquired(GDBusConnection *connection, const gchar *name
   media_player2_player_set_maximum_rate(mprisPlayerPlayerSkeleton, 1.0);
   media_player2_player_set_can_go_next(mprisPlayerPlayerSkeleton, TRUE);
   media_player2_player_set_can_go_previous(mprisPlayerPlayerSkeleton, TRUE);
-  media_player2_player_set_can_play(mprisPlayerPlayerSkeleton, TRUE);
+  media_player2_player_set_can_play(mprisPlayerPlayerSkeleton, FALSE); // no play session yet
   media_player2_player_set_can_pause(mprisPlayerPlayerSkeleton, TRUE);
   media_player2_player_set_can_seek(mprisPlayerPlayerSkeleton, FALSE);
   media_player2_player_set_can_control(mprisPlayerPlayerSkeleton, TRUE);
